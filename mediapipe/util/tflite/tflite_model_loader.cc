@@ -33,7 +33,7 @@ absl::StatusOr<api2::Packet<TfLiteModelPtr>> TfLiteModelLoader::LoadFromPath(
   if (!status_or_content.ok()) {
     MP_ASSIGN_OR_RETURN(auto resolved_path,
                         mediapipe::PathToResourceAsFile(model_path));
-    VLOG(2) << "Loading the model from " << resolved_path;
+    // VLOG(2) << "Loading the model from " << resolved_path;
     MP_RETURN_IF_ERROR(
         mediapipe::GetResourceContents(resolved_path, &model_blob));
   }

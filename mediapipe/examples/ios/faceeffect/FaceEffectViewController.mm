@@ -274,7 +274,9 @@ static const int kSelectedEffectIdGlasses = 2;
   }
 
   mediapipe::Timestamp graphTimestamp(static_cast<mediapipe::TimestampBaseType>(
-      mediapipe::Timestamp::kTimestampUnitsPerSecond * CMTimeGetSeconds(timestamp)));
+      mediapipe::Timestamp::kTimestampUnitsPerSecond * (mediaTime.value == 0 || mediaTime.timescale == 0)
+                    ? 0
+                    : (Float64)mediaTime.value / (Float64)mediaTime.timescale));
 
   mediapipe::Packet selectedEffectIdPacket =
       mediapipe::MakePacket<int>(_selectedEffectId).At(graphTimestamp);

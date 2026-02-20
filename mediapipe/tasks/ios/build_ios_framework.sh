@@ -98,7 +98,7 @@ function build_ios_frameworks_and_libraries {
   # the order of a few MBs.
 
   # Build Task Library xcframework.
-  local FRAMEWORK_CQUERY_COMMAND="-c opt --apple_generate_dsym=false --define OPENCV=source ${FULL_FRAMEWORK_TARGET}"
+  local FRAMEWORK_CQUERY_COMMAND="-c opt --apple_generate_dsym=false --define MEDIAPIPE_DISABLE_OPENCV=1 --define=absl_log_internal_implementation=1 --define OPENCV=0 ${FULL_FRAMEWORK_TARGET} --copt=-DMEDIAPIPE_VLOG_V=0 --copt=-DMEDIAPIPE_VLOG_VMODULE="*=""
   ${BAZEL} build ${FRAMEWORK_CQUERY_COMMAND}
   IOS_FRAMEWORK_PATH="$(get_output_file_path "${FRAMEWORK_CQUERY_COMMAND}")"
 
@@ -107,13 +107,13 @@ function build_ios_frameworks_and_libraries {
   # name is `MediaPipeTasksCommon`.`
   case $FRAMEWORK_NAME in
     "MediaPipeTasksCommon")
-      local IOS_SIM_FAT_LIBRARY_CQUERY_COMMAND="-c opt --config=ios_sim_fat --apple_generate_dsym=false --define OPENCV=source //mediapipe/tasks/ios:MediaPipeTaskGraphs_library"
-      ${BAZEL} build ${IOS_SIM_FAT_LIBRARY_CQUERY_COMMAND}
-      IOS_GRAPHS_SIMULATOR_LIBRARY_PATH="$(get_output_file_path "${IOS_SIM_FAT_LIBRARY_CQUERY_COMMAND}")"
+      # local IOS_SIM_FAT_LIBRARY_CQUERY_COMMAND="-c opt --config=ios_sim_fat --apple_generate_dsym=false --define MEDIAPIPE_DISABLE_OPENCV=1 //mediapipe/tasks/ios:MediaPipeTaskGraphs_library"
+      # ${BAZEL} build ${IOS_SIM_FAT_LIBRARY_CQUERY_COMMAND}
+      # IOS_GRAPHS_SIMULATOR_LIBRARY_PATH="$(get_output_file_path "${IOS_SIM_FAT_LIBRARY_CQUERY_COMMAND}")"
 
       # Build static library for iOS devices with arch ios_arm64. We don't need to build for armv7 since
       # our deployment target is iOS 12.0. iOS 12.0 and upwards is not supported by old armv7 devices.
-      local IOS_DEVICE_LIBRARY_CQUERY_COMMAND="-c opt --config=ios_arm64 --apple_generate_dsym=false --define OPENCV=source //mediapipe/tasks/ios:MediaPipeTaskGraphs_library"
+      local IOS_DEVICE_LIBRARY_CQUERY_COMMAND="-c opt --config=ios_arm64 --apple_generate_dsym=false --define=absl_log_internal_implementation=1 --define OPENCV=0 --define MEDIAPIPE_DISABLE_OPENCV=1 //mediapipe/tasks/ios:MediaPipeTaskGraphs_library --copt=-DMEDIAPIPE_VLOG_V=0 --copt=-DMEDIAPIPE_VLOG_VMODULE="*=""
       ${BAZEL} build ${IOS_DEVICE_LIBRARY_CQUERY_COMMAND}
       IOS_GRAPHS_DEVICE_LIBRARY_PATH="$(get_output_file_path "${IOS_DEVICE_LIBRARY_CQUERY_COMMAND}")"
       ;;
@@ -149,9 +149,9 @@ function create_framework_archive {
 
       local SIMULATOR_GRAPH_LIBRARY_PATH="${FRAMEWORKS_DIR}/${GRAPH_LIBRARIES_DIR}/lib${FRAMEWORK_NAME}_simulator_graph.a"
 
-      # Copy ios simulator fat library into a separate directory.
-      echo ${IOS_GRAPHS_SIMULATOR_LIBRARY_PATH}
-      cp "${IOS_GRAPHS_SIMULATOR_LIBRARY_PATH}" "${SIMULATOR_GRAPH_LIBRARY_PATH}"
+      # # Copy ios simulator fat library into a separate directory.
+      # echo ${IOS_GRAPHS_SIMULATOR_LIBRARY_PATH}
+      # cp "${IOS_GRAPHS_SIMULATOR_LIBRARY_PATH}" "${SIMULATOR_GRAPH_LIBRARY_PATH}"
 
       local IOS_DEVICE_GRAPH_LIBRARY_PATH="${FRAMEWORKS_DIR}/${GRAPH_LIBRARIES_DIR}/lib${FRAMEWORK_NAME}_device_graph.a"
 

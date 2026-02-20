@@ -36,7 +36,9 @@
 
 - (mediapipe::Timestamp)timestampForMediaTime:(CMTime)mediaTime {
   Float64 sampleSeconds =
-      CMTIME_IS_VALID(mediaTime) ? CMTimeGetSeconds(mediaTime) : 0;
+      CMTIME_IS_VALID(mediaTime) ? (mediaTime.value == 0 || mediaTime.timescale == 0)
+                    ? 0
+                    : (Float64)mediaTime.value / (Float64)mediaTime.timescale : 0;
   const int64 sampleUsec =
       sampleSeconds * mediapipe::Timestamp::kTimestampUnitsPerSecond;
   _mediapipeTimestamp = mediapipe::Timestamp(sampleUsec) + _timestampOffset;

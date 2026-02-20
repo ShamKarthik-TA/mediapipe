@@ -49,16 +49,16 @@ OBJC_TASK_COMMON_DEPS = [
 ]
 
 CALCULATORS_AND_GRAPHS = [
-    "//mediapipe/calculators/core:flow_limiter_calculator",
+    # "//mediapipe/calculators/core:flow_limiter_calculator",
     "//mediapipe/tasks/cc/text/text_classifier:text_classifier_graph",
     "//mediapipe/tasks/cc/text/text_embedder:text_embedder_graph",
-    "//mediapipe/tasks/cc/vision/face_detector:face_detector_graph",
-    "//mediapipe/tasks/cc/vision/face_landmarker:face_landmarker_graph",
-    "//mediapipe/tasks/cc/vision/hand_landmarker:hand_landmarker_graph",
-    "//mediapipe/tasks/cc/vision/gesture_recognizer:gesture_recognizer_graph",
-    "//mediapipe/tasks/cc/vision/image_classifier:image_classifier_graph",
-    "//mediapipe/tasks/cc/vision/image_segmenter:image_segmenter_graph",
-    "//mediapipe/tasks/cc/vision/object_detector:object_detector_graph",
+    # "//mediapipe/tasks/cc/vision/face_detector:face_detector_graph",
+    # "//mediapipe/tasks/cc/vision/face_landmarker:face_landmarker_graph",
+    # "//mediapipe/tasks/cc/vision/hand_landmarker:hand_landmarker_graph",
+    # "//mediapipe/tasks/cc/vision/gesture_recognizer:gesture_recognizer_graph",
+    # "//mediapipe/tasks/cc/vision/image_classifier:image_classifier_graph",
+    # "//mediapipe/tasks/cc/vision/image_segmenter:image_segmenter_graph",
+    # "//mediapipe/tasks/cc/vision/object_detector:object_detector_graph",
 ]
 
 strip_api_include_path_prefix(
@@ -116,6 +116,7 @@ apple_static_xcframework(
     # when the frameworks are imported in iOS projects.
     avoid_deps = OBJC_TASK_COMMON_DEPS + CALCULATORS_AND_GRAPHS + [
         "//mediapipe/gpu:metal_shared_resources",
+        "@com_github_glog_glog_no_gflags//:glog",
     ],
     bundle_name = "MediaPipeTasksText",
     ios = {
@@ -225,18 +226,13 @@ apple_static_library(
     # between opencv's zlib and "@zlib//:zlib"
     avoid_deps = [
         "@zlib//:zlib",
+        # "@com_github_glog_glog_no_gflags//:glog",
     ],
     minimum_os_version = MPP_TASK_MINIMUM_OS_VERSION,
     platform_type = "ios",
     deps = CALCULATORS_AND_GRAPHS + [
         "@org_tensorflow//third_party/icu/data:conversion_data",
-    ] + select({
-        "//third_party:opencv_ios_sim_arm64_source_build": ["@ios_opencv_source//:opencv_xcframework"],
-        "//third_party:opencv_ios_arm64_source_build": ["@ios_opencv_source//:opencv_xcframework"],
-        "//third_party:opencv_ios_x86_64_source_build": ["@ios_opencv_source//:opencv_xcframework"],
-        "//third_party:opencv_ios_sim_fat_source_build": ["@ios_opencv_source//:opencv_xcframework"],
-        "//conditions:default": ["@ios_opencv//:OpencvFramework"],
-    }),
+    ],  # removed the OpenCV select block entirely
 )
 
 apple_static_xcframework(
@@ -246,6 +242,7 @@ apple_static_xcframework(
     # duplicate symbols error when the frameworks are imported in iOS.
     avoid_deps = [
         "//mediapipe/gpu:metal_shared_resources",
+        "@com_github_glog_glog_no_gflags//:glog",
     ],
     bundle_name = "MediaPipeTasksCommon",
     ios = {
